@@ -14,6 +14,8 @@ import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.PropertyId;
 import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.router.Route;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.List;
 
@@ -29,6 +31,7 @@ public class MainView extends VerticalLayout {
     private Binder<User> binder = new Binder<>(User.class);
     private Grid<User> grid = new Grid<>(User.class);
 
+    private static final Logger logger = LogManager.getLogger("users");
 
     public MainView(UserRepository repository) {
         this.repository = repository;
@@ -40,6 +43,11 @@ public class MainView extends VerticalLayout {
     }
 
     private Component getForm() {
+        try {
+            logger.info("System starting");
+        }catch(Exception e){
+            logger.error(e.getMessage());
+        }
         var layout = new HorizontalLayout();
         layout.setAlignItems(Alignment.BASELINE);
 
@@ -60,16 +68,20 @@ public class MainView extends VerticalLayout {
         //inspects layout for fields that match the fields in the model and binds them together
         binder.bindInstanceFields(this);
 
+        logger.info("Reading Users");
+
         addButton.addClickListener(click -> {
             try {
                 var user = new User();
                 binder.writeBean(user);
                 repository.save(user);
                 refreshGrid();
-                addButton.setText("Successfully added user.");
+                logger.info("Successfully added user.");
+                logger.warn("Add Button pressed");
             } catch (ValidationException e) {
-                System.out.println("User could not be added.");
+                logger.error(e.getMessage());
             }
+            logger.info("Finished reading users");
         });
 
         loginButton.addClickListener(c ->{
@@ -103,9 +115,11 @@ public class MainView extends VerticalLayout {
             password = e.getValue();
         });
         Button closeButton = new Button("Close", e -> {
+            logger.info("Close Button Pressed");
             dialog.close();
         });
         Button loginButton = new Button("Login",e ->{
+            logger.info("Pressed Login button");
             //
         });
         dialog.add(usernameField, passwordField, loginButton, closeButton);
